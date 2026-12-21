@@ -253,11 +253,12 @@ export function mountSmoke(canvas: HTMLCanvasElement, wordmark: string): Smoke |
   }
 
   function play() {
+    if (gl!.isContextLost()) return;
     if (reduceMotion.matches) {
-      // One settled frame, no movement.
-      reveal = startedAt === null ? 0 : 1;
+      // One settled frame, no movement: a started reveal counts as finished.
+      if (startedAt !== null) startedAt = -Infinity;
       clock.t = 14;
-      render(lastTime);
+      render(performance.now());
       return;
     }
     if (!frame && visible && !document.hidden) {
@@ -294,6 +295,10 @@ export function mountSmoke(canvas: HTMLCanvasElement, wordmark: string): Smoke |
   }).observe(canvas);
 
   document.addEventListener("visibilitychange", play);
+  canvas.addEventListener("webglcontextlost", () => {
+    cancelAnimationFrame(frame);
+    frame = 0;
+  });
   reduceMotion.addEventListener("change", play);
 
   canvas.parentElement!.addEventListener("pointermove", (event) => {

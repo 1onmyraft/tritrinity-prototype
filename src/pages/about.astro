@@ -1,6 +1,8 @@
 ---
 import Base from "../layouts/Base.astro";
 import Icon from "../components/Icon.astro";
+import PhotoStrip from "../components/PhotoStrip.astro";
+import { story } from "../data/photos";
 ---
 
 <Base title="About" description="TriTrinity started with a blue water lily.">
@@ -10,17 +12,7 @@ import Icon from "../components/Icon.astro";
     </header>
   </div>
 
-  <div class="strip">
-    <figure>
-      <img src="/images/hero-water-lily.jpg" alt="A blue water lily lying on a speckled pad in the grass" width="672" height="750" />
-    </figure>
-    <figure>
-      <img src="/images/bottle-in-garden.jpg" alt="A small glass bottle among dried flowers in the garden" width="594" height="640" />
-    </figure>
-    <figure>
-      <img src="/images/water-lily-in-hand.jpg" alt="A blue water lily on its pad, held in an open hand" width="594" height="400" loading="lazy" />
-    </figure>
-  </div>
+  <PhotoStrip photos={story} eager />
 
   <div class="container section">
     <div class="prose">

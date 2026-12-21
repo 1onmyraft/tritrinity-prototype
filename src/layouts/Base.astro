@@ -160,7 +160,13 @@ const current = Astro.url.pathname.replace(/\/$/, "") || "/";
 
       const AGE_KEY = "ttb-age-confirmed";
       const gate = document.getElementById("age-gate") as HTMLDialogElement;
-      if (localStorage.getItem(AGE_KEY) === "1") {
+      let confirmed = false;
+      try {
+        confirmed = localStorage.getItem(AGE_KEY) === "1";
+      } catch {
+        // Storage blocked: ask every visit.
+      }
+      if (confirmed) {
         document.documentElement.dataset.ageConfirmed = "";
       } else {
         gate.showModal();
@@ -168,7 +174,11 @@ const current = Astro.url.pathname.replace(/\/$/, "") || "/";
         gate.addEventListener("cancel", (event) => event.preventDefault());
       }
       document.getElementById("age-confirm")!.addEventListener("click", () => {
-        localStorage.setItem(AGE_KEY, "1");
+        try {
+          localStorage.setItem(AGE_KEY, "1");
+        } catch {
+          // Storage blocked: the gate returns next visit.
+        }
         document.documentElement.dataset.ageConfirmed = "";
         gate.close();
         window.dispatchEvent(new CustomEvent("ttb:age-confirmed"));
@@ -198,7 +208,9 @@ const current = Astro.url.pathname.replace(/\/$/, "") || "/";
         button.setAttribute("aria-pressed", String(document.documentElement.dataset.theme === choice));
         button.addEventListener("click", () => {
           document.documentElement.dataset.theme = choice;
-          localStorage.setItem("ttb-theme", choice);
+          try {
+            localStorage.setItem("ttb-theme", choice);
+          } catch {}
           for (const b of document.querySelectorAll("[data-theme-choice]")) {
             b.setAttribute("aria-pressed", String(b === button));
           }

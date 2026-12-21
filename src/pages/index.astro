@@ -4,6 +4,8 @@ import Lineup from "../components/Lineup.astro";
 import Icon from "../components/Icon.astro";
 import { site } from "../site.config";
 import Device from "../components/Device.astro";
+import PhotoStrip from "../components/PhotoStrip.astro";
+import { garden } from "../data/photos";
 import { collectionBySlug, formatPrice, fromPrice, per100Puffs, products } from "../data/catalog";
 
 const kanna = collectionBySlug("kanna");
@@ -13,13 +15,6 @@ const lowest = Math.min(...products.map(fromPrice));
 const allNicotineFree = products.every((p) => p.nicotineFree);
 const featured = products[0];
 const featuredVariant = featured.variants[0];
-const photos = [
-  ["/images/water-lily-in-hand.jpg", "A blue water lily on its pad, held in an open hand"],
-  ["/images/water-lily-bud-hand.jpg", "A half-open water lily in a palm"],
-  ["/images/water-lily-bloom.jpg", "Two blue water lilies open in the sun"],
-  ["/images/water-lilies-pads.jpg", "White water lilies among green pads"],
-  ["/images/water-lily-closeup.jpg", "A lily from directly above, gold center and violet tips"],
-];
 ---
 
 <Base overlayHeader>
@@ -109,15 +104,7 @@ const photos = [
       <h2 id="garden-title">From the garden</h2>
       <p class="muted">TriTrinity started with a blue water lily. These are the ones that started it.</p>
     </div>
-    <div class="strip">
-      {
-        photos.map(([src, alt]) => (
-          <figure>
-            <img src={src} alt={alt} loading="lazy" width="594" height="742" />
-          </figure>
-        ))
-      }
-    </div>
+    <PhotoStrip photos={garden} />
   </section>
 
   <section class="section container rule" aria-labelledby="order-title">
@@ -181,9 +168,11 @@ const photos = [
     smoke.refresh().then(() => {
       hero.dataset.smoke = "on";
       // The wordmark condenses once the visitor is past the age gate.
-      if (localStorage.getItem("ttb-age-confirmed") === "1") smoke.start();
+      if ("ageConfirmed" in document.documentElement.dataset) smoke.start();
       else window.addEventListener("ttb:age-confirmed", () => smoke.start(), { once: true });
     });
     window.addEventListener("ttb:theme", () => smoke.refresh());
+    // GPU reset or driver crash: fall back to the HTML wordmark.
+    hero.querySelector("canvas")!.addEventListener("webglcontextlost", () => (hero.dataset.smoke = "off"));
   });
 </script>

@@ -175,9 +175,10 @@ export function findVariant(id: string): { product: Product; variant: Variant } 
   return undefined;
 }
 
-/** Cheapest price per single device, in cents. */
+/** Cheapest price per single device you can actually buy, in cents. */
 export function fromPrice(product: Product): number {
-  return Math.min(...product.variants.map((v) => v.price / v.units));
+  const available = product.variants.filter((v) => v.inStock);
+  return Math.min(...(available.length ? available : product.variants).map((v) => v.price / v.units));
 }
 
 /** Cents per 100 puffs: the number that compares a cartridge to a disposable to a 3-pack. */
@@ -188,7 +189,8 @@ export function per100Puffs(product: Product, variant: Variant): number {
 /** Percent saved per device against the single-device price, or 0. */
 export function packSaving(product: Product, variant: Variant): number {
   const single = Math.min(...product.variants.filter((v) => v.units === 1).map((v) => v.price));
-  return variant.units > 1 ? Math.round((1 - variant.price / variant.units / single) * 100) : 0;
+  if (variant.units === 1 || !Number.isFinite(single)) return 0;
+  return Math.max(Math.round((1 - variant.price / variant.units / single) * 100), 0);
 }
 
 const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });

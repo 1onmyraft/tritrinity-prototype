@@ -1,0 +1,28 @@
+---
+import { Image } from "astro:assets";
+import type { Photo } from "../data/photos";
+
+interface Props {
+  photos: Photo[];
+  /** The first photo is above the fold: load it eagerly. */
+  eager?: boolean;
+}
+
+const { photos, eager = false } = Astro.props;
+---
+
+<div class="strip">
+  {
+    photos.map((photo, i) => (
+      <figure>
+        <Image
+          src={photo.src}
+          alt={photo.alt}
+          widths={[300, photo.src.width]}
+          sizes="(min-width: 48rem) 22rem, 70vw"
+          loading={eager && i === 0 ? "eager" : "lazy"}
+        />
+      </figure>
+    ))
+  }
+</div>

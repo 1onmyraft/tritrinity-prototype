@@ -16,10 +16,12 @@ export function readCart(): CartLine[] {
     const raw: unknown = JSON.parse(localStorage.getItem(KEY) ?? "[]");
     if (!Array.isArray(raw)) return [];
     // Drop lines for products that were removed or renamed since the visit.
-    return raw.filter(
-      (l): l is CartLine =>
-        typeof l?.variantId === "string" && Number.isInteger(l?.qty) && l.qty > 0 && !!findVariant(l.variantId),
-    );
+    return raw
+      .filter(
+        (l): l is CartLine =>
+          typeof l?.variantId === "string" && Number.isInteger(l?.qty) && l.qty > 0 && !!findVariant(l.variantId),
+      )
+      .map((l) => ({ variantId: l.variantId, qty: Math.min(l.qty, MAX_QTY) }));
   } catch {
     return [];
   }
