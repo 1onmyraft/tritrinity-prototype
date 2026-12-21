@@ -1,8 +1,10 @@
 import puppeteer from "puppeteer-core";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
 
-const exe = `${process.env.HOME}/.omp/puppeteer/chrome/mac_arm-157.0.8103.78/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing`;
+// Needs `npm run preview -- --port 4322` running. CHROME_PATH points at any Chrome/Chromium.
+const exe = process.env.CHROME_PATH ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const BASE = "http://localhost:4322";
 const browser = await puppeteer.launch({ executablePath: exe, headless: true, args: ["--use-angle=metal", "--enable-webgl", "--ignore-gpu-blocklist"] });
 const page = await browser.newPage();
@@ -103,7 +105,7 @@ assert.equal((await fetch(BASE + "/nope")).status, 404);
 step("unknown path returns 404");
 
 // 7. Accessibility (axe) on every page in both variants.
-const axe = readFileSync(new URL("./node_modules/axe-core/axe.min.js", import.meta.url), "utf8");
+const axe = readFileSync(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8");
 const violations = [];
 for (const theme of ["techno", "nature"]) {
   await page.evaluate((t) => localStorage.setItem("ttb-theme", t), theme);

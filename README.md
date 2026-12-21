@@ -10,6 +10,7 @@ npm run dev       # http://localhost:4321
 npm run build     # writes the finished site to dist/
 npm run check     # type check
 npm test          # checkout + pricing tests
+npm run test:e2e  # browser run-through + accessibility; needs `npm run preview -- --port 4322` running
 ```
 
 ## Going live, in order

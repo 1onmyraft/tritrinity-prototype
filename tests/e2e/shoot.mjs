@@ -1,6 +1,6 @@
 // Usage: node shoot.mjs <outdir> <spec...>   spec = path@theme@width[@full]
 import puppeteer from "puppeteer-core";
-const exe = `${process.env.HOME}/.omp/puppeteer/chrome/mac_arm-157.0.8103.78/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing`;
+const exe = process.env.CHROME_PATH ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const [outdir, ...specs] = process.argv.slice(2);
 const browser = await puppeteer.launch({ executablePath: exe, headless: true, args: ["--use-angle=metal", "--enable-webgl", "--ignore-gpu-blocklist"] });
 const page = await browser.newPage();

@@ -1,5 +1,6 @@
 import puppeteer from "puppeteer-core";
-const exe = `${process.env.HOME}/.omp/puppeteer/chrome/mac_arm-157.0.8103.78/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing`;
+// Needs `node tests/e2e/csp-serve.mjs dist` running on :4323.
+const exe = process.env.CHROME_PATH ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const browser = await puppeteer.launch({ executablePath: exe, headless: true, args: ["--enable-webgl", "--ignore-gpu-blocklist"] });
 const page = await browser.newPage();
 const violations = [];
