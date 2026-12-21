@@ -172,8 +172,12 @@ const photos = [
   import { site } from "../site.config";
 
   const hero = document.querySelector<HTMLElement>(".hero")!;
-  const smoke = mountSmoke(hero.querySelector("canvas")!, site.wordmark);
-  if (smoke) {
+
+  // Let the page finish its own work first; the wordmark is already readable as HTML.
+  const whenIdle = window.requestIdleCallback ?? ((fn: () => void) => setTimeout(fn, 1));
+  whenIdle(() => {
+    const smoke = mountSmoke(hero.querySelector("canvas")!, site.wordmark);
+    if (!smoke) return;
     smoke.refresh().then(() => {
       hero.dataset.smoke = "on";
       // The wordmark condenses once the visitor is past the age gate.
@@ -181,5 +185,5 @@ const photos = [
       else window.addEventListener("ttb:age-confirmed", () => smoke.start(), { once: true });
     });
     window.addEventListener("ttb:theme", () => smoke.refresh());
-  }
+  });
 </script>

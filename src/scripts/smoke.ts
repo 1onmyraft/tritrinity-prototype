@@ -37,7 +37,7 @@ float noise(vec2 p) {
 float fbm(vec2 p) {
   float v = 0.0, a = 0.5;
   mat2 m = mat2(1.6, 1.2, -1.2, 1.6);
-  for (int i = 0; i < 5; i++) { v += a * noise(p); p = m * p; a *= 0.5; }
+  for (int i = 0; i < 4; i++) { v += a * noise(p); p = m * p; a *= 0.5; }
   return v;
 }
 
@@ -83,6 +83,7 @@ void main() {
 
 const REVEAL_MS = 2600;
 const RESOLUTION = 1.25; // max device pixels per CSS pixel; the shader is the cost
+const MIN_RESOLUTION = 0.4;
 
 type RGB = [number, number, number];
 
@@ -159,6 +160,8 @@ export function mountSmoke(canvas: HTMLCanvasElement, wordmark: string): Smoke |
   let visible = true;
   let frame = 0;
   let lastTime = performance.now();
+  let resolution = Math.min(devicePixelRatio, RESOLUTION);
+  let slowFrames = 0;
   const clock = { t: 0 };
   const pointer = { x: 0.5, y: 0.5, force: 0 };
   let photoSrc = "";
@@ -216,9 +219,8 @@ export function mountSmoke(canvas: HTMLCanvasElement, wordmark: string): Smoke |
   }
 
   function resize() {
-    const scale = Math.min(devicePixelRatio, RESOLUTION);
-    canvas.width = Math.round(canvas.clientWidth * scale);
-    canvas.height = Math.round(canvas.clientHeight * scale);
+    canvas.width = Math.round(canvas.clientWidth * resolution);
+    canvas.height = Math.round(canvas.clientHeight * resolution);
     gl!.viewport(0, 0, canvas.width, canvas.height);
     gl!.uniform2f(uniforms.res, canvas.width, canvas.height);
   }
@@ -240,6 +242,12 @@ export function mountSmoke(canvas: HTMLCanvasElement, wordmark: string): Smoke |
   }
 
   function loop(now: number) {
+    // Slow GPU (or none): render fewer pixels instead of dropping frames.
+    if (now - lastTime > 28 && ++slowFrames > 12 && resolution > MIN_RESOLUTION) {
+      resolution = Math.max(resolution * 0.6, MIN_RESOLUTION);
+      slowFrames = 0;
+      resize();
+    }
     render(now);
     frame = visible && !document.hidden ? requestAnimationFrame(loop) : 0;
   }
