@@ -1,0 +1,150 @@
+---
+import Base from "../layouts/Base.astro";
+import Device from "../components/Device.astro";
+import Icon from "../components/Icon.astro";
+import { formatPrice, products } from "../data/catalog";
+import { site } from "../site.config";
+
+// Every variant is rendered once, hidden; the script shows the ones in the cart.
+const lines = products.flatMap((product) => product.variants.map((variant) => ({ product, variant })));
+const restricted = site.shipping.restrictedStates;
+const notConnected = site.prototype
+  ? "Checkout isn't connected in the prototype. In the live store this button opens secure checkout with your cart filled in."
+  : "Online checkout is opening soon. Message us to order.";
+---
+
+<Base title="Cart">
+  <div class="container">
+    <header class="page-head">
+      <h1>Cart</h1>
+    </header>
+  </div>
+
+  <div class="container cart">
+    <div>
+      <ul class="cart-lines" data-lines>
+        {
+          lines.map(({ product, variant }) => (
+            <li class="cart-line" data-variant-id={variant.id} data-unit={variant.price} hidden>
+              <a class="cart-thumb" href={`/products/${product.slug}`} tabindex="-1" aria-hidden="true">
+                <Device product={product} />
+              </a>
+              <div class="cart-line-info">
+                <a href={`/products/${product.slug}`}>{product.name}</a>
+                {product.variants.length > 1 && <span class="muted">{variant.label}</span>}
+                <span class="data muted">{formatPrice(variant.price)} each</span>
+              </div>
+              <div class="cart-line-controls">
+                <div class="qty" role="group" aria-label={`Quantity of ${product.name}`}>
+                  <button type="button" data-step="-1" aria-label="One fewer">
+                    <Icon name="minus" size={18} />
+                  </button>
+                  <output class="data" data-qty aria-live="polite">
+                    1
+                  </output>
+                  <button type="button" data-step="1" aria-label="One more">
+                    <Icon name="plus" size={18} />
+                  </button>
+                </div>
+                <button class="remove" type="button" data-remove>
+                  Remove
+                </button>
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+      <div class="empty" data-empty hidden>
+        <p>Your cart is empty.</p>
+        <p><a class="text-link" href="/shop">Go to the shop <Icon name="arrow" size={18} /></a></p>
+      </div>
+    </div>
+
+    <aside class="summary" aria-labelledby="summary-title" data-summary hidden>
+      <h2 class="visually-hidden" id="summary-title">Order summary</h2>
+      <div class="summary-row">
+        <span>Subtotal</span>
+        <span class="data" data-subtotal></span>
+      </div>
+      {
+        site.shipping.freeOver > 0 && (
+          <div class="free-ship" data-free-ship data-threshold={site.shipping.freeOver}>
+            <p data-free-ship-text />
+            <div class="meter" aria-hidden="true">
+              <span data-free-ship-bar />
+            </div>
+          </div>
+        )
+      }
+      <p class="summary-note">
+        Shipping and tax are added at checkout. Ships within the United States{
+          restricted.length ? `, except ${restricted.join(", ")}` : ""
+        }. You must be {site.minimumAge} or older to order.
+      </p>
+      <a class="button button-solid" data-checkout hidden>Checkout <Icon name="arrow" size={18} /></a>
+      {site.checkout.provider === "shopify" && <p class="summary-note">Secure checkout by Shopify. We never see your card number.</p>}
+      <p class="summary-note" data-not-connected hidden>{notConnected}</p>
+    </aside>
+  </div>
+</Base>
+
+<script>
+  import { readCart, setQty, MAX_QTY, CART_EVENT } from "../lib/cart";
+  import { checkoutHref } from "../lib/checkout";
+  import { formatPrice } from "../data/catalog";
+
+  const rows = document.querySelectorAll<HTMLLIElement>("[data-variant-id]");
+  const empty = document.querySelector<HTMLElement>("[data-empty]")!;
+  const summary = document.querySelector<HTMLElement>("[data-summary]")!;
+  const subtotal = document.querySelector<HTMLElement>("[data-subtotal]")!;
+  const checkout = document.querySelector<HTMLAnchorElement>("[data-checkout]")!;
+  const notConnected = document.querySelector<HTMLElement>("[data-not-connected]")!;
+  const freeShip = document.querySelector<HTMLElement>("[data-free-ship]");
+
+  function render() {
+    const cart = readCart();
+    let total = 0;
+    for (const row of rows) {
+      const line = cart.find((l) => l.variantId === row.dataset.variantId);
+      row.hidden = !line;
+      if (!line) continue;
+      total += Number(row.dataset.unit) * line.qty;
+      row.querySelector("[data-qty]")!.textContent = String(line.qty);
+      const [less, more] = row.querySelectorAll<HTMLButtonElement>("[data-step]");
+      less.disabled = line.qty <= 1;
+      more.disabled = line.qty >= MAX_QTY;
+    }
+    empty.hidden = cart.length > 0;
+    summary.hidden = cart.length === 0;
+    subtotal.textContent = formatPrice(total);
+    if (freeShip) {
+      const threshold = Number(freeShip.dataset.threshold);
+      const remaining = threshold - total;
+      freeShip.querySelector("[data-free-ship-text]")!.textContent =
+        remaining > 0 ? `${formatPrice(remaining)} away from free shipping` : "Free shipping on this order";
+      freeShip.querySelector<HTMLElement>("[data-free-ship-bar]")!.style.transform = `scaleX(${Math.min(total / threshold, 1)})`;
+    }
+    const href = checkoutHref(cart);
+    checkout.hidden = !href;
+    notConnected.hidden = !!href || cart.length === 0;
+    if (href) checkout.href = href;
+  }
+
+  for (const row of rows) {
+    const id = row.dataset.variantId!;
+    const current = () => readCart().find((l) => l.variantId === id)?.qty ?? 0;
+    for (const button of row.querySelectorAll<HTMLButtonElement>("[data-step]")) {
+      button.addEventListener("click", () => setQty(id, Math.max(current() + Number(button.dataset.step), 1)));
+    }
+    row.querySelector("[data-remove]")!.addEventListener("click", () => {
+      setQty(id, 0);
+      // Keep keyboard focus somewhere sensible after the row disappears.
+      document.querySelector<HTMLElement>("h1")!.focus();
+    });
+  }
+
+  document.querySelector("h1")!.tabIndex = -1;
+  render();
+  window.addEventListener(CART_EVENT, render);
+  window.addEventListener("storage", render);
+</script>

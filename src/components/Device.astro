@@ -1,0 +1,61 @@
+---
+// Line drawing of a device, drawn to a shared scale so products stand at their
+// real relative height in a lineup. Stand-in until Russ supplies photos.
+import type { Product } from "../data/catalog";
+
+interface Props {
+  product: Product;
+  annotate?: boolean;
+  class?: string;
+}
+
+const { product, annotate = false, class: className } = Astro.props;
+const label = `${product.capacityMl.toFixed(1)} mL`;
+---
+
+<svg class:list={["device", className]} viewBox="0 0 160 400" role="img" aria-label={`Drawing of the ${product.name}`}>
+  {
+    product.form === "disposable" ? (
+      <g fill="none" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke">
+        <path d="M58 58 L62 14 Q80 8 98 14 L102 58" />
+        <rect x="50" y="58" width="60" height="330" rx="14" />
+        <rect x="62" y="88" width="36" height="128" rx="7" />
+        <path class="device-liquid" d="M63 128 Q80 124 97 128 V209 Q97 215 91 215 H69 Q63 215 63 209 Z" />
+        <path d="M63 128 Q80 124 97 128" />
+        <path d="M70 100 V118" opacity=".5" />
+        <circle cx="80" cy="250" r="3" />
+        <rect x="72" y="378" width="16" height="5" rx="2.5" />
+        <path d="M58 300 H102 M58 306 H102" opacity=".35" />
+        {annotate && (
+          <g class="device-annotation">
+            <path d="M118 128 H130 M118 215 H130 M124 128 V215" />
+            <path d="M118 58 H146 M118 388 H146 M140 58 V388" opacity=".5" />
+          </g>
+        )}
+      </g>
+    ) : (
+      <g fill="none" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke">
+        <path d="M64 196 L66 160 Q80 155 94 160 L96 196" />
+        <rect x="56" y="196" width="48" height="128" rx="6" />
+        <path class="device-liquid" d="M57 236 Q80 232 103 236 V318 Q103 323 98 323 H62 Q57 323 57 318 Z" />
+        <path d="M57 236 Q80 232 103 236" />
+        <path d="M80 200 V322" opacity=".4" />
+        <path d="M62 206 V226" opacity=".5" />
+        <rect x="58" y="324" width="44" height="40" rx="2" />
+        <path d="M64 368 H96 M64 374 H96 M64 380 H96 M66 386 H94" />
+        {annotate && (
+          <g class="device-annotation">
+            <path d="M112 236 H124 M112 323 H124 M118 236 V323" />
+          </g>
+        )}
+      </g>
+    )
+  }
+  {
+    annotate && (
+      <text class="device-label" x="152" y={product.form === "disposable" ? 176 : 284} text-anchor="end">
+        {label}
+      </text>
+    )
+  }
+</svg>

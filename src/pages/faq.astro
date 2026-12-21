@@ -1,0 +1,58 @@
+---
+import Base from "../layouts/Base.astro";
+import Icon from "../components/Icon.astro";
+import { site } from "../site.config";
+
+const restricted = site.shipping.restrictedStates;
+const faqs: [question: string, answer: string][] = [
+  [
+    "What is kanna?",
+    "Kanna (Sceletium tortuosum) is a low succulent from the Western and Northern Cape of South Africa. Khoikhoi and San communities have chewed, fermented and dried it for centuries. We sell it as an extract in a vape.",
+  ],
+  [
+    "What is blue water lily?",
+    "Nymphaea caerulea, the Egyptian blue water lily: an aquatic plant with pale violet petals and a gold center. It's the flower TriTrinity started with.",
+  ],
+  [
+    "How old do I have to be?",
+    `${site.minimumAge} or older. You confirm your age at checkout, and a carrier may ask for ID at delivery.`,
+  ],
+  [
+    "Where do you ship?",
+    `Within the United States${restricted.length ? `, except ${restricted.join(", ")}` : ""}. Some states restrict vape products; if we can't ship to your address, we cancel and refund the order.`,
+  ],
+  ["How fast does it ship?", `Orders leave in ${site.shipping.processingTime}. You get a tracking email when yours does.`],
+  [
+    "Can I return something?",
+    "Opened devices can't be returned. If your order arrives damaged or wrong, tell us within 14 days and we'll replace it.",
+  ],
+  [
+    "Are products lab tested?",
+    "Every batch is tested by an independent lab before it ships. The reports are on the lab reports page and on each product page.",
+  ],
+];
+---
+
+<Base title="FAQ" description="Kanna, shipping, age requirements and returns.">
+  <div class="container">
+    <header class="page-head">
+      <h1>Questions</h1>
+      <p class="muted">Not answered here? <a href="/contact">Ask us</a>.</p>
+    </header>
+    <div class="faq page-body">
+      {
+        faqs.map(([question, answer]) => (
+          <details>
+            <summary>
+              {question}
+              <Icon name="plus" />
+            </summary>
+            <div>
+              <p>{answer}</p>
+            </div>
+          </details>
+        ))
+      }
+    </div>
+  </div>
+</Base>

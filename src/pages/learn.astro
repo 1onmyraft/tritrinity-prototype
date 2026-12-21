@@ -1,0 +1,118 @@
+---
+import Base from "../layouts/Base.astro";
+import Icon from "../components/Icon.astro";
+import { collections } from "../data/catalog";
+
+interface Guide {
+  facts: [label: string, value: string][];
+  paragraphs: string[];
+  sources: [title: string, url: string][];
+}
+
+// Facts checked against the sources listed with each guide. No effect claims.
+const guides: Record<string, Guide> = {
+  kanna: {
+    facts: [
+      ["Also called", "Kougoed (Afrikaans: \"chewable thing\")"],
+      ["Family", "Aizoaceae (ice plants)"],
+      ["From", "Cape Provinces, South Africa"],
+      ["Main alkaloids", "Mesembrine-type, over 25 identified"],
+      ["Not", "Cannabis or hemp"],
+    ],
+    paragraphs: [
+      "Kanna is a low succulent. San and Khoi peoples chewed the dried plant for centuries, and the first written account of its use dates to 1662. Today it's sold as tea, tincture, capsules, snuff, smoking blends and extract.",
+      "Traditional fermentation changes the chemistry: it turns part of the mesembrine into mesembrenone. That's why two kanna products can differ a lot, and why the lab report for each batch matters more than the label.",
+      "Kanna acts on serotonin. Don't combine it with antidepressants (SSRIs, SNRIs, MAOIs) or other serotonergic drugs, and talk to a doctor if you take any prescription medication.",
+    ],
+    sources: [
+      ["Sceletium tortuosum (Mesembryanthemum tortuosum), Wikipedia", "https://en.wikipedia.org/wiki/Mesembryanthemum_tortuosum"],
+      ["Mesembryanthemum tortuosum, Plants of the World Online, Kew", "https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:363552-1"],
+      [
+        "Olatunji et al. (2022), Sceletium tortuosum: a review on its phytochemistry, pharmacokinetics, biological, pre-clinical and clinical activities, Journal of Ethnopharmacology",
+        "https://doi.org/10.1016/j.jep.2021.114711",
+      ],
+    ],
+  },
+  "blue-water-lily": {
+    facts: [
+      ["Also called", "Blue lotus, Egyptian blue water lily"],
+      ["Botanical name", "Nymphaea nouchali var. caerulea"],
+      ["From", "Along the Nile, south through East and Southern Africa"],
+      ["Main alkaloids", "Nuciferine; apomorphine in some samples"],
+    ],
+    paragraphs: [
+      "The blue water lily appears throughout ancient Egyptian art as a symbol of the sun and rebirth, and it has been found in pharaohs' tombs. It's an aquatic plant: the flowers open mid-morning and close near dusk.",
+      "Tests of commercial \"blue lotus\" products found nuciferine in all of them but apomorphine in only a few. Products sold under the same name vary, which is another reason to read the batch report.",
+    ],
+    sources: [["Nymphaea caerulea, Wikipedia", "https://en.wikipedia.org/wiki/Nymphaea_caerulea"]],
+  },
+  passionflower: {
+    facts: [
+      ["Also called", "Maypop, purple passionflower"],
+      ["From", "Southern United States"],
+      ["Listed in", "European and British Pharmacopoeias (dried aerial parts)"],
+    ],
+    paragraphs: [
+      "Passionflower is a fast-growing vine with large, intricate flowers and an edible fruit. It's one of the hardiest passionflowers and grows wild across the southern US.",
+      "It can interact with some medications, including sedatives. Ask a doctor first if you take any.",
+    ],
+    sources: [["Passiflora incarnata, Wikipedia", "https://en.wikipedia.org/wiki/Passiflora_incarnata"]],
+  },
+};
+---
+
+<Base title="Learn" description="Kanna, blue water lily and passionflower: what they are, where they come from, and what to watch for.">
+  <div class="container">
+    <header class="page-head">
+      <h1>Know the plant</h1>
+      <p class="muted">What each botanical is, where it comes from, and what to watch for. Every fact links to its source.</p>
+      <nav class="chips" aria-label="Botanicals">
+        {collections.map((c) => <a class="chip" href={`#${c.slug}`}>{c.name}</a>)}
+      </nav>
+    </header>
+
+    {
+      collections.map((c) => {
+        const guide = guides[c.slug];
+        return (
+          <section class="guide" id={c.slug} aria-labelledby={`${c.slug}-guide`}>
+            <div class="guide-head">
+              <h2 id={`${c.slug}-guide`}>{c.name}</h2>
+              <p class="latin">{c.latin}</p>
+            </div>
+            <dl class="spec guide-facts">
+              {guide.facts.map(([label, value]) => (
+                <div>
+                  <dt>{label}</dt>
+                  <dd>{value}</dd>
+                </div>
+              ))}
+            </dl>
+            <div class="prose guide-body">
+              {guide.paragraphs.map((text) => (
+                <p>{text}</p>
+              ))}
+              <details class="sources">
+                <summary>Sources ({guide.sources.length})</summary>
+                <ul>
+                  {guide.sources.map(([title, url]) => (
+                    <li>
+                      <a href={url} rel="noreferrer">
+                        {title}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+              <p>
+                <a class="text-link" href={`/shop#${c.slug}`}>
+                  Shop {c.name.toLowerCase()} <Icon name="arrow" size={18} />
+                </a>
+              </p>
+            </div>
+          </section>
+        );
+      })
+    }
+  </div>
+</Base>

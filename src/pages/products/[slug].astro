@@ -1,0 +1,249 @@
+---
+import Base from "../../layouts/Base.astro";
+import Device from "../../components/Device.astro";
+import Icon from "../../components/Icon.astro";
+import Lineup from "../../components/Lineup.astro";
+import {
+  collectionBySlug,
+  formatPrice,
+  packSaving,
+  per100Puffs,
+  products,
+  type Product,
+} from "../../data/catalog";
+import { site } from "../../site.config";
+
+export function getStaticPaths() {
+  return products.map((product) => ({ params: { slug: product.slug }, props: { product } }));
+}
+
+const { product } = Astro.props as { product: Product };
+const collection = collectionBySlug(product.collection);
+const firstAvailable = product.variants.find((v) => v.inStock) ?? product.variants[0];
+const soldOut = product.variants.every((v) => !v.inStock);
+const others = products.filter((p) => p !== product);
+const { freeOver, processingTime } = site.shipping;
+const report = product.labReport;
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Product",
+  name: product.name,
+  description: product.summary,
+  brand: { "@type": "Brand", name: site.name },
+  url: new URL(`/products/${product.slug}`, site.url).href,
+  offers: product.variants.map((v) => ({
+    "@type": "Offer",
+    sku: v.id,
+    name: v.label,
+    price: (v.price / 100).toFixed(2),
+    priceCurrency: "USD",
+    availability: v.inStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+  })),
+  ...(product.rating && {
+    aggregateRating: { "@type": "AggregateRating", ratingValue: product.rating.average, reviewCount: product.rating.count },
+  }),
+};
+---
+
+<Base title={product.name} description={product.summary}>
+  <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  <div class="container product">
+    <div class="product-stage">
+      <Device product={product} annotate />
+    </div>
+
+    <div class="product-info">
+      <p class="breadcrumb"><a href={`/shop#${collection.slug}`}>{collection.name}</a> · <i>{collection.latin}</i></p>
+      <h1>{product.name}</h1>
+      {
+        product.rating && (
+          <p class="muted">
+            {product.rating.average.toFixed(1)} out of 5 · {product.rating.count} reviews
+          </p>
+        )
+      }
+      <p>{product.summary}</p>
+
+      <ul class="highlights data">
+        {product.nicotineFree && <li>0 mg nicotine</li>}
+        <li>≈{product.puffs} puffs</li>
+        <li data-per-puff>{formatPrice(per100Puffs(product, firstAvailable))} per 100 puffs</li>
+      </ul>
+
+      <form class="product-form" data-product-form>
+        <p class="price data" data-price>{formatPrice(firstAvailable.price)}</p>
+        {
+          product.variants.length > 1 && (
+            <fieldset class="options">
+              <legend>Choose</legend>
+              <div class="option-list">
+                {product.variants.map((v) => {
+                  const saving = packSaving(product, v);
+                  return (
+                    <label class="option">
+                      <input
+                        type="radio"
+                        name="variant"
+                        value={v.id}
+                        data-price={formatPrice(v.price)}
+                        data-per-puff={`${formatPrice(per100Puffs(product, v))} per 100 puffs`}
+                        checked={v === firstAvailable}
+                        disabled={!v.inStock}
+                      />
+                      <span>
+                        {v.label}
+                        {saving > 0 && <em class="saving">Save {saving}%</em>}
+                        {!v.inStock && " (sold out)"}
+                      </span>
+                    </label>
+                  );
+                })}
+              </div>
+            </fieldset>
+          )
+        }
+        {product.variants.length === 1 && <input type="hidden" name="variant" value={firstAvailable.id} />}
+
+        <div class="buy">
+          <div class="qty" role="group" aria-label="Quantity">
+            <button type="button" data-step="-1" aria-label="One fewer" disabled><Icon name="minus" size={18} /></button>
+            <output class="data" data-qty aria-live="polite">1</output>
+            <button type="button" data-step="1" aria-label="One more"><Icon name="plus" size={18} /></button>
+          </div>
+          <button class="button button-solid" type="submit" disabled={soldOut}>
+            {soldOut ? "Sold out" : "Add to cart"}
+          </button>
+        </div>
+        <p class="status" role="status" data-status></p>
+      </form>
+
+      {
+        soldOut && site.newsletterAction && (
+          <form class="signup" method="post" action={site.newsletterAction}>
+            <div class="field">
+              <label for="restock-email">Email me when it's back</label>
+              <input id="restock-email" type="email" name="email" required autocomplete="email" />
+            </div>
+            <input type="hidden" name="restock" value={product.slug} />
+            <button class="button" type="submit">
+              Notify me
+            </button>
+          </form>
+        )
+      }
+
+      <ul class="assurances">
+        {freeOver > 0 && <li>Free shipping on orders over {formatPrice(freeOver)}</li>}
+        <li>Leaves in {processingTime}</li>
+        <li>
+          Damaged or wrong? Replaced. <a href="/policies/returns">Returns</a>
+        </li>
+      </ul>
+
+      <section class="product-section" aria-labelledby="details-title">
+        <h2 id="details-title">Details</h2>
+        <dl class="spec">
+          {
+            product.specs.map(([label, value]) => (
+              <div>
+                <dt>{label}</dt>
+                <dd class="data">{value}</dd>
+              </div>
+            ))
+          }
+          <div>
+            <dt>Ingredients</dt>
+            <dd>{product.ingredients.join(", ")}</dd>
+          </div>
+          <div>
+            <dt>Alkaloids</dt>
+            <dd class:list={{ muted: !product.alkaloids }}>{product.alkaloids ?? "Measured on the lab report"}</dd>
+          </div>
+          <div>
+            <dt>Lab report</dt>
+            <dd>
+              {
+                report.status === "ready" ? (
+                  <a class="text-link" href={report.url}>
+                    Batch {report.batch}, {report.tested} <Icon name="external" size={16} />
+                  </a>
+                ) : (
+                  <a href="/lab-reports">Pending for this batch</a>
+                )
+              }
+            </dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="product-section" aria-labelledby="use-title">
+        <h2 id="use-title">How to use</h2>
+        <ol class="steps">
+          {product.howToUse.map((step) => <li>{step}</li>)}
+        </ol>
+      </section>
+
+      <section class="product-section" aria-labelledby="caution-title">
+        <h2 id="caution-title">Cautions</h2>
+        <ul class="cautions">
+          {collection.caution && <li>{collection.caution}</li>}
+          <li>For adults {site.minimumAge} and over.</li>
+          <li>Not for use if pregnant, nursing, or taking prescription medication. Ask a doctor first.</li>
+          <li>Don't drive or operate machinery after use.</li>
+          <li>Keep out of reach of children and pets.</li>
+        </ul>
+        <p><a class="text-link" href={`/learn#${collection.slug}`}>More about {collection.name.toLowerCase()} <Icon name="arrow" size={18} /></a></p>
+      </section>
+    </div>
+  </div>
+
+  <section class="section container rule" aria-labelledby="more-title">
+    <div class="section-head">
+      <h2 id="more-title">Also in the line</h2>
+    </div>
+    <Lineup products={others} />
+  </section>
+</Base>
+
+<script>
+  import { addToCart, MAX_QTY } from "../../lib/cart";
+
+  const form = document.querySelector<HTMLFormElement>("[data-product-form]")!;
+  const qtyOut = form.querySelector<HTMLOutputElement>("[data-qty]")!;
+  const [less, more] = form.querySelectorAll<HTMLButtonElement>("[data-step]");
+  const status = form.querySelector<HTMLElement>("[data-status]")!;
+  const price = form.querySelector<HTMLElement>("[data-price]")!;
+  const perPuff = document.querySelector<HTMLElement>("[data-per-puff]")!;
+  let qty = 1;
+
+  const renderQty = () => {
+    qtyOut.textContent = String(qty);
+    less.disabled = qty <= 1;
+    more.disabled = qty >= MAX_QTY;
+  };
+
+  for (const button of [less, more]) {
+    button.addEventListener("click", () => {
+      qty = Math.min(Math.max(qty + Number(button.dataset.step), 1), MAX_QTY);
+      renderQty();
+    });
+  }
+
+  form.addEventListener("change", (event) => {
+    const input = event.target as HTMLInputElement;
+    if (input.name !== "variant") return;
+    price.textContent = input.dataset.price!;
+    perPuff.textContent = input.dataset.perPuff!;
+  });
+
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const variant = new FormData(form).get("variant");
+    if (typeof variant !== "string") return;
+    addToCart(variant, qty);
+    status.innerHTML = `Added ${qty} to your cart. <a href="/cart">View cart</a>`;
+    qty = 1;
+    renderQty();
+  });
+</script>

@@ -1,0 +1,20 @@
+{
+  "name": "tritrinity-prototype",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "test": "tsx --test tests/*.test.ts"
+  },
+  "dependencies": {
+    "@astrojs/check": "^0.9.12",
+    "astro": "^7.5.2",
+    "typescript": "^6.0.3"
+  },
+  "devDependencies": {
+    "tsx": "^4.23.16"
+  }
+}

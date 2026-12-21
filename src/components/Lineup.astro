@@ -1,0 +1,37 @@
+---
+import Device from "./Device.astro";
+import { formatPrice, fromPrice, type Product } from "../data/catalog";
+
+interface Props {
+  products: Product[];
+}
+
+const { products } = Astro.props;
+---
+
+<div class="lineup">
+  {
+    products.map((p) => {
+      const soldOut = p.variants.every((v) => !v.inStock);
+      const multiplePrices = new Set(p.variants.map((v) => v.price / v.units)).size > 1;
+      return (
+        <a class="lineup-item" href={`/products/${p.slug}`}>
+          <div class="lineup-stage">
+            <Device product={p} />
+          </div>
+          {soldOut && <span class="sold-out">Sold out</span>}
+          <div class="lineup-info">
+            <h3>{p.name}</h3>
+            <p class="data">
+              {p.capacityMl.toFixed(1)} mL · ≈{p.puffs} puffs{p.nicotineFree && " · 0 nicotine"}
+            </p>
+            <p class="lineup-price data">
+              {multiplePrices && "from "}
+              {formatPrice(fromPrice(p))}
+            </p>
+          </div>
+        </a>
+      );
+    })
+  }
+</div>

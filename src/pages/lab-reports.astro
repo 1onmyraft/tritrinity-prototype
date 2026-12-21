@@ -1,0 +1,72 @@
+---
+import Base from "../layouts/Base.astro";
+import Icon from "../components/Icon.astro";
+import { collectionBySlug, products } from "../data/catalog";
+---
+
+<Base title="Lab reports" description="Third-party lab results for every batch.">
+  <div class="container page-body">
+    <header class="page-head">
+      <h1>Lab reports</h1>
+      <p class="muted">
+        Botanical extracts vary from batch to batch, even under the same name. Each batch gets tested by an independent
+        lab before it ships, and the report goes here and on the product page.
+      </p>
+    </header>
+
+    <div class="table-wrap">
+      <table class="reports">
+        <thead>
+          <tr>
+            <th scope="col">Product</th>
+            <th scope="col">Botanical</th>
+            <th scope="col">Batch</th>
+            <th scope="col">Report</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            products.map((p) => {
+              const report = p.labReport;
+              return (
+                <tr>
+                  <th scope="row">
+                    <a href={`/products/${p.slug}`}>{p.name}</a>
+                  </th>
+                  <td>
+                    <i>{collectionBySlug(p.collection).latin}</i>
+                  </td>
+                  {report.status === "ready" ? (
+                    <>
+                      <td class="data">
+                        {report.batch} · {report.tested}
+                      </td>
+                      <td>
+                        <a class="text-link" href={report.url}>
+                          PDF <Icon name="external" size={16} />
+                        </a>
+                      </td>
+                    </>
+                  ) : (
+                    <>
+                      <td class="muted">Current batch</td>
+                      <td class="muted">Pending</td>
+                    </>
+                  )}
+                </tr>
+              );
+            })
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="prose reports-help">
+      <h2>Reading a report</h2>
+      <p>
+        Check three things: the batch number matches the one on your box, the lab is named and isn't us, and the panel
+        lists the plant's alkaloids plus heavy metals and residual solvents.
+      </p>
+    </div>
+  </div>
+</Base>

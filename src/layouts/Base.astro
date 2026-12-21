@@ -1,0 +1,209 @@
+---
+import "../styles/global.css";
+import Icon from "../components/Icon.astro";
+import { site } from "../site.config";
+import { collections } from "../data/catalog";
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** Home page: the header sits on top of the smoke. */
+  overlayHeader?: boolean;
+}
+
+const { title, description = site.description, overlayHeader = false } = Astro.props;
+const pageTitle = title ? `${title} · ${site.name}` : `${site.name} · ${site.description}`;
+const canonical = new URL(Astro.url.pathname, site.url).href;
+const ogImage = new URL("/images/hero-water-lily.jpg", site.url).href;
+const year = new Date().getFullYear();
+const nav = [
+  { href: "/shop", label: "Shop" },
+  { href: "/learn", label: "Learn" },
+  { href: "/lab-reports", label: "Lab reports" },
+  { href: "/faq", label: "FAQ" },
+];
+const current = Astro.url.pathname.replace(/\/$/, "") || "/";
+---
+
+<!doctype html>
+<html lang="en" data-theme={site.theme}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/fonts/geist.woff2" as="font" type="font/woff2" crossorigin />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    {
+      site.prototype && (
+        // Prototype only: apply the chosen variant before paint so switching doesn't flash.
+        <script is:inline>
+          try {
+            const theme = localStorage.getItem("ttb-theme");
+            if (theme === "techno" || theme === "nature") document.documentElement.dataset.theme = theme;
+          } catch {}
+        </script>
+      )
+    }
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    {
+      site.prototype && (
+        <aside class="prototype-bar" aria-label="Prototype notice">
+          <p>Prototype. Products, prices and policies are samples.</p>
+          <div class="theme-switch" role="group" aria-label="Design variant">
+            <button type="button" data-theme-choice="techno">Techno</button>
+            <button type="button" data-theme-choice="nature">Nature</button>
+          </div>
+        </aside>
+      )
+    }
+
+    <header class:list={["site-header", { "site-header-overlay": overlayHeader }]}>
+      <div class="header-inner">
+        <a class="brand" href="/" aria-label={`${site.name} home`}>{site.wordmark}</a>
+        <nav class="header-nav" aria-label="Main">
+          {
+            nav.map((item) => (
+              <a href={item.href} aria-current={current === item.href ? "page" : undefined}>
+                {item.label}
+              </a>
+            ))
+          }
+        </nav>
+        <a class="cart-link" href="/cart" aria-label="Cart">
+          <Icon name="bag" />
+          <span class="cart-count" data-cart-count hidden></span>
+        </a>
+        <details class="menu">
+          <summary aria-label="Menu"><Icon name="menu" /></summary>
+          <div class="menu-panel">
+            <nav aria-label="Mobile">
+              {nav.map((item) => <a href={item.href}>{item.label}</a>)}
+              <a href="/about">About</a>
+              <a href="/contact">Contact</a>
+            </nav>
+          </div>
+        </details>
+      </div>
+    </header>
+
+    <main id="main">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="/">{site.wordmark}</a>
+          <p>{site.description}</p>
+        </div>
+        <nav aria-label="Shop">
+          <h2>Shop</h2>
+          <ul>
+            <li><a href="/shop">All products</a></li>
+            {collections.map((c) => <li><a href={`/shop#${c.slug}`}>{c.name}</a></li>)}
+          </ul>
+        </nav>
+        <nav aria-label="Help">
+          <h2>Help</h2>
+          <ul>
+            <li><a href="/learn">Learn</a></li>
+            <li><a href="/lab-reports">Lab reports</a></li>
+            <li><a href="/faq">FAQ</a></li>
+            <li><a href="/about">About</a></li>
+            <li><a href="/policies/shipping">Shipping</a></li>
+            <li><a href="/policies/returns">Returns</a></li>
+            <li><a href="/contact">Contact</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="Legal">
+          <h2>Legal</h2>
+          <ul>
+            <li><a href="/policies/privacy">Privacy</a></li>
+            <li><a href="/policies/terms">Terms</a></li>
+          </ul>
+        </nav>
+      </div>
+      <div class="container footer-legal">
+        <p>
+          These statements have not been evaluated by the Food and Drug Administration. Products are not intended to
+          diagnose, treat, cure, or prevent any disease. For adults {site.minimumAge} and over. Keep out of reach of
+          children and pets.
+        </p>
+        <p>© {year} {site.legalName}</p>
+      </div>
+    </footer>
+
+    <dialog class="age-gate" id="age-gate" aria-labelledby="age-gate-title">
+      <p class="brand" id="age-gate-title">{site.wordmark}</p>
+      <p>This site sells vape products. You must be {site.minimumAge} or older to enter.</p>
+      <div class="age-gate-actions">
+        <button class="button button-solid" id="age-confirm" type="button">I'm {site.minimumAge} or older</button>
+        <a class="button" href="https://www.google.com" rel="noreferrer">Leave</a>
+      </div>
+    </dialog>
+
+    <script>
+      import { cartCount, CART_EVENT } from "../lib/cart";
+
+      const AGE_KEY = "ttb-age-confirmed";
+      const gate = document.getElementById("age-gate") as HTMLDialogElement;
+      if (localStorage.getItem(AGE_KEY) === "1") {
+        document.documentElement.dataset.ageConfirmed = "";
+      } else {
+        gate.showModal();
+        // Escape would close the gate without confirming.
+        gate.addEventListener("cancel", (event) => event.preventDefault());
+      }
+      document.getElementById("age-confirm")!.addEventListener("click", () => {
+        localStorage.setItem(AGE_KEY, "1");
+        document.documentElement.dataset.ageConfirmed = "";
+        gate.close();
+        window.dispatchEvent(new CustomEvent("ttb:age-confirmed"));
+      });
+
+      const badge = document.querySelector<HTMLElement>("[data-cart-count]")!;
+      const cartLink = badge.closest("a")!;
+      const renderCount = () => {
+        const count = cartCount();
+        badge.hidden = count === 0;
+        badge.textContent = String(count);
+        cartLink.setAttribute("aria-label", count ? `Cart, ${count} item${count === 1 ? "" : "s"}` : "Cart");
+      };
+      renderCount();
+      window.addEventListener(CART_EVENT, renderCount);
+      // Another tab changed the cart.
+      window.addEventListener("storage", renderCount);
+
+      // Close the mobile menu on outside click.
+      const menu = document.querySelector<HTMLDetailsElement>(".menu")!;
+      document.addEventListener("click", (event) => {
+        if (menu.open && !menu.contains(event.target as Node)) menu.open = false;
+      });
+
+      for (const button of document.querySelectorAll<HTMLButtonElement>("[data-theme-choice]")) {
+        const choice = button.dataset.themeChoice!;
+        button.setAttribute("aria-pressed", String(document.documentElement.dataset.theme === choice));
+        button.addEventListener("click", () => {
+          document.documentElement.dataset.theme = choice;
+          localStorage.setItem("ttb-theme", choice);
+          for (const b of document.querySelectorAll("[data-theme-choice]")) {
+            b.setAttribute("aria-pressed", String(b === button));
+          }
+          window.dispatchEvent(new CustomEvent("ttb:theme"));
+        });
+      }
+    </script>
+  </body>
+</html>
