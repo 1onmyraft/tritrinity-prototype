@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /tritrinity-prototype/cart
+
+Sitemap: https://1onmyraft.github.io/tritrinity-prototype/sitemap.xml
