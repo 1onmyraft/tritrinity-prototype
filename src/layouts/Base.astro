@@ -1,4 +1,5 @@
 ---
+import { absolute, href } from "../lib/paths";
 import "../styles/global.css";
 import Icon from "../components/Icon.astro";
 import { site } from "../site.config";
@@ -13,8 +14,8 @@ interface Props {
 
 const { title, description = site.description, overlayHeader = false } = Astro.props;
 const pageTitle = title ? `${title} · ${site.name}` : `${site.name} · ${site.description}`;
-const canonical = new URL(Astro.url.pathname, site.url).href;
-const ogImage = new URL("/images/hero-water-lily.jpg", site.url).href;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const ogImage = absolute("/images/hero-water-lily.jpg");
 const year = new Date().getFullYear();
 const nav = [
   { href: "/shop", label: "Shop" },
@@ -33,9 +34,9 @@ const current = Astro.url.pathname.replace(/\/$/, "") || "/";
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="preload" href="/fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/anybody.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="icon" href={href("/favicon.svg")} type="image/svg+xml" />
+    <link rel="preload" href={href("/fonts/schibsted-grotesk.woff2")} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={href("/fonts/anybody.woff2")} as="font" type="font/woff2" crossorigin />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={site.name} />
     <meta property="og:title" content={pageTitle} />
@@ -72,17 +73,17 @@ const current = Astro.url.pathname.replace(/\/$/, "") || "/";
 
     <header class:list={["site-header", { "site-header-overlay": overlayHeader }]}>
       <div class="header-inner">
-        <a class="brand" href="/" aria-label={`${site.name} home`}>{site.wordmark}</a>
+        <a class="brand" href={href("/")} aria-label={`${site.name} home`}>{site.wordmark}</a>
         <nav class="header-nav" aria-label="Main">
           {
             nav.map((item) => (
-              <a href={item.href} aria-current={current === item.href ? "page" : undefined}>
+              <a href={href(item.href)} aria-current={current === href(item.href) ? "page" : undefined}>
                 {item.label}
               </a>
             ))
           }
         </nav>
-        <a class="cart-link" href="/cart" aria-label="Cart">
+        <a class="cart-link" href={href("/cart")} aria-label="Cart">
           <Icon name="bag" />
           <span class="cart-count" data-cart-count hidden></span>
         </a>
@@ -90,9 +91,9 @@ const current = Astro.url.pathname.replace(/\/$/, "") || "/";
           <summary aria-label="Menu"><Icon name="menu" /></summary>
           <div class="menu-panel">
             <nav aria-label="Mobile">
-              {nav.map((item) => <a href={item.href}>{item.label}</a>)}
-              <a href="/about">About</a>
-              <a href="/contact">Contact</a>
+              {nav.map((item) => <a href={href(item.href)}>{item.label}</a>)}
+              <a href={href("/about")}>About</a>
+              <a href={href("/contact")}>Contact</a>
             </nav>
           </div>
         </details>
@@ -106,33 +107,33 @@ const current = Astro.url.pathname.replace(/\/$/, "") || "/";
     <footer class="site-footer">
       <div class="container footer-grid">
         <div class="footer-brand">
-          <a class="brand" href="/">{site.wordmark}</a>
+          <a class="brand" href={href("/")}>{site.wordmark}</a>
           <p>{site.description}</p>
         </div>
         <nav aria-label="Shop">
           <h2>Shop</h2>
           <ul>
-            <li><a href="/shop">All products</a></li>
-            {collections.map((c) => <li><a href={`/shop#${c.slug}`}>{c.name}</a></li>)}
+            <li><a href={href("/shop")}>All products</a></li>
+            {collections.map((c) => <li><a href={href(`/shop#${c.slug}`)}>{c.name}</a></li>)}
           </ul>
         </nav>
         <nav aria-label="Help">
           <h2>Help</h2>
           <ul>
-            <li><a href="/learn">Learn</a></li>
-            <li><a href="/lab-reports">Lab reports</a></li>
-            <li><a href="/faq">FAQ</a></li>
-            <li><a href="/about">About</a></li>
-            <li><a href="/policies/shipping">Shipping</a></li>
-            <li><a href="/policies/returns">Returns</a></li>
-            <li><a href="/contact">Contact</a></li>
+            <li><a href={href("/learn")}>Learn</a></li>
+            <li><a href={href("/lab-reports")}>Lab reports</a></li>
+            <li><a href={href("/faq")}>FAQ</a></li>
+            <li><a href={href("/about")}>About</a></li>
+            <li><a href={href("/policies/shipping")}>Shipping</a></li>
+            <li><a href={href("/policies/returns")}>Returns</a></li>
+            <li><a href={href("/contact")}>Contact</a></li>
           </ul>
         </nav>
         <nav aria-label="Legal">
           <h2>Legal</h2>
           <ul>
-            <li><a href="/policies/privacy">Privacy</a></li>
-            <li><a href="/policies/terms">Terms</a></li>
+            <li><a href={href("/policies/privacy")}>Privacy</a></li>
+            <li><a href={href("/policies/terms")}>Terms</a></li>
           </ul>
         </nav>
       </div>

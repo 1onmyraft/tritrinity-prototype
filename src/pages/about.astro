@@ -1,4 +1,5 @@
 ---
+import { href } from "../lib/paths";
 import Base from "../layouts/Base.astro";
 import Icon from "../components/Icon.astro";
 import PhotoStrip from "../components/PhotoStrip.astro";
@@ -24,9 +25,9 @@ import { story } from "../data/photos";
         It's a small operation. Every order is packed by hand, and the line stays short on purpose.
       </p>
       <p>
-        Questions about a product, an order, or wholesale? <a href="/contact">Get in touch</a>.
+        Questions about a product, an order, or wholesale? <a href={href("/contact")}>Get in touch</a>.
       </p>
-      <p><a class="text-link" href="/shop">See the line <Icon name="arrow" size={18} /></a></p>
+      <p><a class="text-link" href={href("/shop")}>See the line <Icon name="arrow" size={18} /></a></p>
     </div>
   </div>
 </Base>

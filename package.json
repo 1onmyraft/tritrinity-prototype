@@ -5,6 +5,8 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
+    "build:pages": "SITE=https://1onmyraft.github.io BASE=/tritrinity-prototype astro build",
+    "deploy": "bash scripts/deploy-pages.sh",
     "preview": "astro preview",
     "check": "astro check",
     "test": "tsx --test tests/*.test.ts",

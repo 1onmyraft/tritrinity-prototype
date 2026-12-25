@@ -1,4 +1,5 @@
 ---
+import { href } from "../lib/paths";
 import Base from "../layouts/Base.astro";
 import Icon from "../components/Icon.astro";
 import { site } from "../site.config";
@@ -37,7 +38,7 @@ const faqs: [question: string, answer: string][] = [
   <div class="container">
     <header class="page-head">
       <h1>Questions</h1>
-      <p class="muted">Not answered here? <a href="/contact">Ask us</a>.</p>
+      <p class="muted">Not answered here? <a href={href("/contact")}>Ask us</a>.</p>
     </header>
     <div class="faq page-body">
       {

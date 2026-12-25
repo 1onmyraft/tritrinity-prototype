@@ -1,4 +1,5 @@
 ---
+import { absolute, href } from "../../lib/paths";
 import Base from "../../layouts/Base.astro";
 import Device from "../../components/Device.astro";
 import Icon from "../../components/Icon.astro";
@@ -31,7 +32,7 @@ const jsonLd = {
   name: product.name,
   description: product.summary,
   brand: { "@type": "Brand", name: site.name },
-  url: new URL(`/products/${product.slug}`, site.url).href,
+  url: absolute(`/products/${product.slug}`),
   offers: product.variants.map((v) => ({
     "@type": "Offer",
     sku: v.id,
@@ -54,7 +55,7 @@ const jsonLd = {
     </div>
 
     <div class="product-info">
-      <p class="breadcrumb"><a href={`/shop#${collection.slug}`}>{collection.name}</a> · <i>{collection.latin}</i></p>
+      <p class="breadcrumb"><a href={href(`/shop#${collection.slug}`)}>{collection.name}</a> · <i>{collection.latin}</i></p>
       <h1>{product.name}</h1>
       {
         product.rating && (
@@ -137,10 +138,10 @@ const jsonLd = {
         {freeOver > 0 && <li>Free shipping on orders over {formatPrice(freeOver)}</li>}
         <li>Leaves in {processingTime}</li>
         <li>
-          Damaged or wrong? Replaced. <a href="/policies/returns">Returns</a>
+          Damaged or wrong? Replaced. <a href={href("/policies/returns")}>Returns</a>
         </li>
         <li>
-          Questions before you buy? <a href="/contact">Ask the people who pack your order</a>
+          Questions before you buy? <a href={href("/contact")}>Ask the people who pack your order</a>
         </li>
       </ul>
 
@@ -172,7 +173,7 @@ const jsonLd = {
                     Batch {report.batch}, {report.tested} <Icon name="external" size={16} />
                   </a>
                 ) : (
-                  <a href="/lab-reports">Pending for this batch</a>
+                  <a href={href("/lab-reports")}>Pending for this batch</a>
                 )
               }
             </dd>
@@ -196,7 +197,7 @@ const jsonLd = {
           <li>Don't drive or operate machinery after use.</li>
           <li>Keep out of reach of children and pets.</li>
         </ul>
-        <p><a class="text-link" href={`/learn#${collection.slug}`}>More about {collection.name.toLowerCase()} <Icon name="arrow" size={18} /></a></p>
+        <p><a class="text-link" href={href(`/learn#${collection.slug}`)}>More about {collection.name.toLowerCase()} <Icon name="arrow" size={18} /></a></p>
       </section>
     </div>
   </div>
@@ -211,6 +212,7 @@ const jsonLd = {
 
 <script>
   import { addToCart, MAX_QTY } from "../../lib/cart";
+  import { href } from "../../lib/paths";
 
   const form = document.querySelector<HTMLFormElement>("[data-product-form]")!;
   const qtyOut = form.querySelector<HTMLOutputElement>("[data-qty]")!;
@@ -245,7 +247,7 @@ const jsonLd = {
     const variant = new FormData(form).get("variant");
     if (typeof variant !== "string") return;
     addToCart(variant, qty);
-    status.innerHTML = `Added ${qty} to your cart. <a href="/cart">View cart</a>`;
+    status.innerHTML = `Added ${qty} to your cart. <a href="${href("/cart")}">View cart</a>`;
     qty = 1;
     renderQty();
   });

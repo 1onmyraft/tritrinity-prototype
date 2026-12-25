@@ -1,4 +1,5 @@
 ---
+import { href } from "../lib/paths";
 import Device from "./Device.astro";
 import { formatPrice, fromPrice, type Product } from "../data/catalog";
 
@@ -15,7 +16,7 @@ const { products } = Astro.props;
       const soldOut = p.variants.every((v) => !v.inStock);
       const multiplePrices = new Set(p.variants.map((v) => v.price / v.units)).size > 1;
       return (
-        <a class="lineup-item" href={`/products/${p.slug}`}>
+        <a class="lineup-item" href={href(`/products/${p.slug}`)}>
           <div class="lineup-stage">
             <Device product={p} />
           </div>

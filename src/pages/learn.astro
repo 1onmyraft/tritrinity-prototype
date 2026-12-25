@@ -1,4 +1,5 @@
 ---
+import { href } from "../lib/paths";
 import Base from "../layouts/Base.astro";
 import Icon from "../components/Icon.astro";
 import { collections } from "../data/catalog";
@@ -105,7 +106,7 @@ const guides: Record<string, Guide> = {
                 </ul>
               </details>
               <p>
-                <a class="text-link" href={`/shop#${c.slug}`}>
+                <a class="text-link" href={href(`/shop#${c.slug}`)}>
                   Shop {c.name.toLowerCase()} <Icon name="arrow" size={18} />
                 </a>
               </p>

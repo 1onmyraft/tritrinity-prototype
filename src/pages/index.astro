@@ -1,4 +1,5 @@
 ---
+import { href } from "../lib/paths";
 import Base from "../layouts/Base.astro";
 import Lineup from "../components/Lineup.astro";
 import Icon from "../components/Icon.astro";
@@ -26,7 +27,7 @@ const featuredVariant = featured.variants[0];
         {site.description}
         {allNicotineFree ? " Nicotine-free," : ""} from {formatPrice(lowest)}.
       </p>
-      <a class="button button-solid" href="/shop">Shop the line <Icon name="arrow" size={18} /></a>
+      <a class="button button-solid" href={href("/shop")}>Shop the line <Icon name="arrow" size={18} /></a>
     </div>
   </section>
 
@@ -35,7 +36,7 @@ const featuredVariant = featured.variants[0];
     <li>From {formatPrice(lowest)}</li>
     {freeOver > 0 && <li>Free shipping over {formatPrice(freeOver)}</li>}
     <li>Ships in {processingTime}</li>
-    <li><a href="/lab-reports">Lab report per batch</a></li>
+    <li><a href={href("/lab-reports")}>Lab report per batch</a></li>
   </ul>
 
   <section class="section container" aria-labelledby="line-title">
@@ -76,14 +77,14 @@ const featuredVariant = featured.variants[0];
           </div>
           <div>
             <dt>Lab report</dt>
-            <dd><a href="/lab-reports">Per batch, from an independent lab</a></dd>
+            <dd><a href={href("/lab-reports")}>Per batch, from an independent lab</a></dd>
           </div>
           <div>
             <dt>Interactions</dt>
             <dd>Listed on the page, not buried in a policy</dd>
           </div>
         </dl>
-        <a class="button button-solid" href={`/products/${featured.slug}`}>See the {featured.name} <Icon name="arrow" size={18} /></a>
+        <a class="button button-solid" href={href(`/products/${featured.slug}`)}>See the {featured.name} <Icon name="arrow" size={18} /></a>
       </div>
     </div>
   </section>
@@ -94,7 +95,7 @@ const featuredVariant = featured.variants[0];
       <div class="botanical-body">
         <p>Kanna, to most people. {kanna.blurb} Not cannabis, not hemp.</p>
         <p class="muted">{kanna.caution}</p>
-        <a class="text-link" href="/learn#kanna">Know the plant <Icon name="arrow" size={18} /></a>
+        <a class="text-link" href={href("/learn#kanna")}>Know the plant <Icon name="arrow" size={18} /></a>
       </div>
     </div>
   </section>
@@ -126,11 +127,11 @@ const featuredVariant = featured.variants[0];
       </div>
       <div>
         <dt>Lab reports</dt>
-        <dd>Every batch is tested by an independent lab. <a href="/lab-reports">See the reports</a></dd>
+        <dd>Every batch is tested by an independent lab. <a href={href("/lab-reports")}>See the reports</a></dd>
       </div>
       <div>
         <dt>Returns</dt>
-        <dd>Opened devices can't come back. Damaged or wrong orders get replaced. <a href="/policies/returns">Returns policy</a></dd>
+        <dd>Opened devices can't come back. Damaged or wrong orders get replaced. <a href={href("/policies/returns")}>Returns policy</a></dd>
       </div>
     </dl>
   </section>
