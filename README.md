@@ -11,6 +11,7 @@ npm run build     # writes the finished site to dist/
 npm run check     # type check
 npm test          # checkout + pricing tests
 npm run test:e2e  # browser run-through + accessibility; needs `npm run preview -- --port 4322` running
+npm run deploy    # publishes to https://1onmyraft.github.io/tritrinity-prototype/
 ```
 
 ## Going live, in order
